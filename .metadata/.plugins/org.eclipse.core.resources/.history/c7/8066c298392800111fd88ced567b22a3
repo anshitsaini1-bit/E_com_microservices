@@ -1,0 +1,40 @@
+package com.action.config;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.web.server.SecurityWebFilterChain;
+
+import com.action.helper.OAuthSuccessHandler;
+import com.action.jwt.JwtFilter;
+
+@Configuration
+public class SecurityConfig {
+
+    @Autowired
+    private OAuthSuccessHandler handler;
+
+    @Autowired
+    private JwtFilter jwtFilter;
+
+    @Bean
+    public SecurityWebFilterChain springSecurityFilterChain(ServerHttpSecurity http) {
+
+        http
+            .csrf().disable()
+            .authorizeExchange(ex -> ex
+                .pathMatchers("/oauth2/**").permitAll()          // Google login
+                .pathMatchers("/user/**").authenticated()        // JWT / OAuth session
+                .pathMatchers("/product/**").authenticated()
+                .pathMatchers("/order/**").authenticated()
+                .anyExchange().authenticated()
+            )
+            .oauth2Login(oauth -> oauth
+                .authenticationSuccessHandler(handler)           // Generate JWT after Google login
+            )
+            .addFilterBefore(jwtFilter, org.springframework.security.web.server.authentication.AuthenticationWebFilter.class);
+
+        return http.build();
+    }
+}

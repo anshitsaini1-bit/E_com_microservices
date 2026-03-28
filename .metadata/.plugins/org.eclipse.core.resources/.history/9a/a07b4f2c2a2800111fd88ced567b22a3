@@ -1,0 +1,45 @@
+import org.springframework.http.HttpStatus;
+
+@Component
+public class RoleFilter implements GlobalFilter {
+
+@Override
+public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+
+String path = exchange.getRequest().getURI().getPath();
+
+String role = exchange.getRequest()
+.getHeaders()
+.getFirst("role");
+
+
+// ADMIN -> allow everything
+if("ADMIN".equals(role)){
+return chain.filter(exchange);
+}
+
+
+// USER access
+if(path.startsWith("/user") && !"USER".equals(role)){
+exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+return exchange.getResponse().setComplete();
+}
+
+
+// PRODUCT -> STAFF only
+if(path.startsWith("/product") && !"STAFF".equals(role)){
+exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+return exchange.getResponse().setComplete();
+}
+
+
+// ORDER -> STAFF + USER allowed
+if(path.startsWith("/order") && 
+    !("USER".equals(role) || "STAFF".equals(role))){
+exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+return exchange.getResponse().setComplete();
+}
+
+return chain.filter(exchange);
+}
+}

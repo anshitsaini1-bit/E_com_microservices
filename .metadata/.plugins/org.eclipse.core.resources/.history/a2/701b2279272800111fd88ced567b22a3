@@ -1,0 +1,22 @@
+package com.action.helper;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+
+import com.action.jwt.JwtService;
+import com.action.repository.UserRepo;
+
+public class OAuthSuccessHandler extends SimpleUrlAuthenticationSuccessHandler {
+
+	
+	@Autowired
+	JwtService jwtService;
+	
+	@Autowired
+	UserRepo userRepo ;
+	
+	
+	
+	
+	
+}

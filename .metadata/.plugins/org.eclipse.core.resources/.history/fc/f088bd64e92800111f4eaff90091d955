@@ -1,0 +1,5 @@
+package com.action.controller;
+
+public class AuthController {
+
+}

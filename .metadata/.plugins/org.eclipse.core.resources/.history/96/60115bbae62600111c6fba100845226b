@@ -1,0 +1,18 @@
+spring.application.name=API-Gateway
+server.port=7878
+
+# Gateway Routes
+spring.cloud.gateway.server.webflux.routes[0].id=UserService
+spring.cloud.gateway.server.webflux.routes[0].uri=lb://USERSERVICE
+spring.cloud.gateway.server.webflux.routes[0].predicates[0]=Path=/user/**
+
+spring.cloud.gateway.server.webflux.routes[1].id=ProductService
+spring.cloud.gateway.server.webflux.routes[1].uri=lb://PRODUCTSERVICE
+spring.cloud.gateway.server.webflux.routes[1].predicates[0]=Path=/product/**
+
+spring.cloud.gateway.server.webflux.routes[2].id=OrderService
+spring.cloud.gateway.server.webflux.routes[2].uri=lb://OrderService
+spring.cloud.gateway.server.webflux.routes[2].predicates[0]=Path=/order/**
+
+# Eureka
+eureka.client.service-url.defaultZone=http://localhost:8761/eureka/

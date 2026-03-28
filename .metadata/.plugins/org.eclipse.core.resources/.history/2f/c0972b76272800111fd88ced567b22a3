@@ -1,0 +1,25 @@
+package com.action.config;
+
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+	@Autowired
+	OAuthSuccessHandler handler;
+
+	@Bean
+	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+
+	http
+	.csrf(csrf -> csrf.disable())
+	.authorizeHttpRequests(auth -> auth
+	.requestMatchers("/oauth2/**").permitAll()
+	.anyRequest().authenticated()
+	)
+	.oauth2Login(oauth -> oauth
+	.successHandler(handler)
+	);
+
+	return http.build();
+	}
+	
+}
